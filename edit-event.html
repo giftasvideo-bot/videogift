@@ -382,12 +382,15 @@ let tplFor = '';
 const TEMPLATES = [
   ['classic', 'Classic envelope', 'Opens with a wax-sealed envelope, then a paper-style page. You choose the background colour.'],
   ['basket', 'Basket & flowers', 'Warm maroon and gold with a hand-drawn basket border, countdown and a 3D photo gallery.'],
-  ['scroll', 'Royal scroll', 'A wax-sealed parchment scroll. Guests tap it and it unrolls to reveal the invitation.']
+  ['scroll', 'Royal scroll', 'A wax-sealed parchment scroll. Guests tap it and it unrolls to reveal the invitation.'],
+  ['meadow', 'Ethiopian meadow', 'A hand-painted Ethiopian highlands scene with the couple in traditional dress, names above the painting.'],
+  ['qasr', 'Palace green', 'Soft sage green, cream and gold with a hand-drawn palace, countdown and a 3D photo gallery.'],
+  ['church', 'Church blessing', 'Ivory, deep blue and gold with a hand-drawn church, a Bible verse, countdown and a photo gallery.']
 ];
 const TPL_MARK = /\s*\[\[tpl:(\w+)\]\]\s*$/;
 const GIFT_MARK = /\s*\[\[giftqr:(\d+)\]\]/g;
 const splitTpl = t => { const m = TPL_MARK.exec(t || ''), x = String(t || '').replace(TPL_MARK, ''), g = /\[\[giftqr:(\d+)\]\]/.exec(x); return { text:x.replace(GIFT_MARK, ''), tpl:m ? m[1] : '', gift:g ? Math.min(+g[1], 2) : 0 }; };
-const joinTpl = (t, tpl, nGift) => String(t || '').replace(TPL_MARK, '').replace(GIFT_MARK, '') + (tpl === 'scroll' && nGift ? '\n[[giftqr:' + nGift + ']]' : '') + (['basket', 'scroll', 'birthday'].includes(tpl) ? '\n[[tpl:' + tpl + ']]' : '');
+const joinTpl = (t, tpl, nGift) => String(t || '').replace(TPL_MARK, '').replace(GIFT_MARK, '') + (tpl === 'scroll' && nGift ? '\n[[giftqr:' + nGift + ']]' : '') + (['basket', 'meadow', 'qasr', 'church', 'scroll', 'birthday'].includes(tpl) ? '\n[[tpl:' + tpl + ']]' : '');
 let giftUrls = [];
 const tplVal = () => { const r = document.querySelector('#f [name=template]:checked'); return r ? r.value : 'classic'; };
 function previewURL(id, thumb) {
@@ -472,7 +475,7 @@ function fill(e) {
   f.event_date.type = e.type === 'wedding' ? 'date' : 'datetime-local';
   f.event_date.value = e.type === 'wedding' ? (dl0.length ? dl0[0].date : localDT(e.event_date).slice(0, 10)) : localDT(e.event_date); f.venue.value = e.venue || ''; f.map_url.value = e.map_url || '';
   f.message.value = e.message || ''; f.rsvp_enabled.checked = !!e.rsvp_enabled;
-  { renderTemplates(); const tr = f.querySelector('[name=template][value="' + (['basket', 'scroll', 'birthday'].includes(e.template || ab.tpl) ? (e.template || ab.tpl) : 'classic') + '"]'); if (tr) tr.checked = true; }
+  { renderTemplates(); const tr = f.querySelector('[name=template][value="' + (['basket', 'meadow', 'qasr', 'church', 'scroll', 'birthday'].includes(e.template || ab.tpl) ? (e.template || ab.tpl) : 'classic') + '"]'); if (tr) tr.checked = true; }
   $('days').textContent = '';
   (Array.isArray(e.days) ? e.days : []).filter(d => d && d.date).forEach(addDay);
   syncType();
