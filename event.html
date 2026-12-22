@@ -525,15 +525,24 @@ const card = qs.get('g');
 const app = document.getElementById('app');
 { const ld = app.querySelector('.err'); if (ld) ld.textContent = T('Loading invitation\u2026'); }
 const el = (t, cls, txt) => { const n = document.createElement(t); if (cls) n.className = cls; if (txt) n.textContent = txt; return n; };
-// Background music: put music.mp3 next to this file. It starts when the envelope is tapped (or the 🔇 button) and can be muted.
+// Background music: each wedding design / event type has its own file (music-church.mp3, music-birthday.mp3 ...).
+// If that file is missing, music.mp3 is used. Starts when the envelope or the sound button is tapped.
 const music = (() => {
-  const a = new Audio('music.mp3'); a.loop = true; a.preload = 'none';
+  const a = new Audio(); a.loop = true; a.preload = 'none';
   const b = el('button'); b.id = 'sndBtn'; b.type = 'button';
   const sync = () => { b.textContent = a.paused ? '\uD83D\uDD07' : '\uD83D\uDD0A'; b.setAttribute('aria-label', T(a.paused ? 'Play music' : 'Mute music')); };
-  b.onclick = () => { a.paused ? a.play().catch(() => {}) : a.pause(); sync(); };
-  a.onplay = a.onpause = sync; a.onerror = () => b.remove(); sync();
-  document.body.append(b);
-  return { start: () => a.play().catch(() => {}) };
+  const play = () => a.play().catch(() => {});
+  let wanted = false, fellBack = false;
+  b.onclick = () => { wanted = a.paused; wanted ? play() : a.pause(); sync(); };
+  a.onplay = a.onpause = sync;
+  a.onerror = () => {
+    if (fellBack) return b.remove();
+    fellBack = true; a.src = 'music.mp3'; if (wanted) play();
+  };
+  return {
+    use: name => { fellBack = false; a.src = 'music-' + name + '.mp3'; a.load(); document.body.append(b); sync(); },
+    start: () => { wanted = true; play(); }
+  };
 })();
 
 const dayDate = d => { const [y, m, dd] = d.date.split('-').map(Number); const [h, mi] = (d.time || '').split(':').map(Number); return d.time ? new Date(y, m - 1, dd, h, mi) : new Date(y, m - 1, dd); };
@@ -1418,6 +1427,7 @@ function demoEvent(realOk) {
 
 function render(ev) {
   pullTpl(ev);
+  music.use(ev.type === 'wedding' ? tplOf(ev) : (ev.type || 'general'));
   document.title = ev.title;
   document.body.dataset.type = ev.type;
   if (ev.type === 'wedding' || ev.type === 'birthday') { app.textContent = ''; if (ev.type === 'wedding' && tplOf(ev) === 'basket') return renderBasket(ev); return renderWedding(ev); }
