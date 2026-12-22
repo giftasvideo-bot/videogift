@@ -1076,20 +1076,25 @@ function qasrCorner() {
   d.innerHTML = '<svg class="qa-corner" viewBox="0 0 300 220" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + o + '</svg>'; return d.firstChild;
 }
 function churchArt() {
-  const win = (x, y, w, h) => '<path d="M' + x + ' ' + (y + h) + 'V' + (y + w / 2) + 'a' + (w / 2) + ' ' + (w / 2) + ' 0 0 1 ' + w + ' 0V' + (y + h) + 'Z" fill="#6f83c4" stroke="#c9a45c" stroke-width="2"/>';
-  const cross = (x, y) => '<path d="M' + x + ' ' + y + 'v26M' + (x - 8) + ' ' + (y + 8) + 'h16" stroke="#a8843c" stroke-width="4" stroke-linecap="round"/>';
-  let o = '<ellipse cx="200" cy="352" rx="180" ry="16" fill="#dfe2f1"/>'
-    + '<g fill="#f3eee3" stroke="#b9b3c9" stroke-width="1.5"><path d="M70 350V230l60-42 40 28V350ZM330 350V230l-60-42-40 28V350ZM160 350V140h80V350Z"/></g>'
-    + '<g fill="#3d4f8c"><path d="M62 232l68-50 46 32-6 9-40-28-60 44ZM338 232l-68-50-46 32 6 9 40-28 60 44ZM150 144l50-68 50 68Z"/></g>'
-    + cross(200, 50) + win(90, 248, 24, 58) + win(130, 248, 24, 58) + win(246, 248, 24, 58) + win(286, 248, 24, 58)
-    + '<circle cx="200" cy="182" r="24" fill="#6f83c4" stroke="#c9a45c" stroke-width="3"/><path d="M200 158v48M176 182h48M183 165l34 34M217 165l-34 34" stroke="#c9a45c" stroke-width="1.5"/>'
-    + '<path d="M172 350V264a28 28 0 0 1 56 0v86Z" fill="#8a6a45"/>'
-    // groom and bride
-    + '<g stroke-linejoin="round"><path d="M168 352l5-52q10-9 22 0l4 52Z" fill="#232a4a"/><path d="M180 295l4 18 4-18Z" fill="#fff"/><circle cx="184" cy="281" r="11" fill="#8d5a3b"/>'
-    + '<path d="M218 270q24 6 24 62l-16-24Z" fill="#fff" opacity=".85"/><path d="M196 354q10-30 14-54h14q6 30 22 54Z" fill="#fff" stroke="#b9b3c9"/><circle cx="217" cy="284" r="11" fill="#9a6644"/><path d="M205 282q3-18 20-10l5 9q-13-9-25 1Z" fill="#2a1c16"/></g>'
-    + '<g fill="#d98b9a"><circle cx="203" cy="318" r="6"/><circle cx="197" cy="313" r="4"/><circle cx="208" cy="312" r="4"/></g>';
+  // Ethiopian Orthodox round church: cone roof, ornate cross, three arched doors
+  const gold = '#c9a45c', blue = '#3d4f8c';
+  const door = (x, y, w, h, c) => '<path d="M' + x + ' ' + (y + h) + 'V' + (y + w / 2) + 'a' + (w / 2) + ' ' + (w / 2) + ' 0 0 1 ' + w + ' 0V' + (y + h) + 'Z" fill="' + c + '" stroke="' + gold + '" stroke-width="2.5"/>';
+  const cross = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')" fill="none" stroke="#a8843c" stroke-width="3" stroke-linecap="round"><path d="M0 30V-16M-16 0H16M0-24l8 8-8 8-8-8ZM-24 0l8-8 8 8-8 8ZM24 0l-8-8-8 8 8 8ZM-16-10Q-16-22-5-18M16-10Q16-22 5-18M-13 18Q0 30 13 18"/></g>';
+  const couple = (x, veil) => '<g transform="translate(' + x + ' 0)"><path d="M-13 354l5-56h16l5 56Z" fill="#fff" stroke="#b9b3c9"/>'
+    + '<path d="M-9 292q-14 22-18 58h13l10-52ZM9 292q14 22 18 58H14L4 298Z" fill="#7a1f2e"/><path d="M-8 294l-10 56M8 294l10 56" stroke="' + gold + '" stroke-width="3" fill="none"/>'
+    + (veil ? '<path d="M-13 281q13-17 26 0l3 22h-32Z" fill="#fff" stroke="#b9b3c9"/>' : '')
+    + '<circle cy="282" r="10" fill="#94603f"/><path d="M-11 274v-9q11-11 22 0v9Z" fill="#7a1f2e" stroke="' + gold + '" stroke-width="2"/><path d="M0 260v-9M-4 254h8" stroke="' + gold + '" stroke-width="2"/></g>';
+  let o = '<ellipse cx="200" cy="360" rx="185" ry="10" fill="#dfe2f1"/><path d="M45 352h310v10H45Z" fill="#c9c4d6"/>'
+    + '<path d="M70 225h260v127H70Z" fill="#f3eee3" stroke="#b9b3c9"/>';
+  [82, 122, 254, 294].forEach(x => { o += door(x, 255, 24, 62, '#6f83c4'); });
+  o += door(172, 248, 56, 104, '#8a6a45') + '<path d="M200 250v102" stroke="' + gold + '" stroke-width="2"/>'
+    + '<path d="M200 135L362 228H38Z" fill="' + blue + '"/><path d="M200 135L100 228M200 135l-48 93M200 135v93M200 135l48 93M200 135l100 93" stroke="#6f83c4" stroke-width="2"/>'
+    + '<path d="M38 228h324v7H38Z" fill="#2f7d55"/><path d="M38 235h324v7H38Z" fill="#e5b93c"/><path d="M38 242h324v7H38Z" fill="#b83a3a"/>'
+    + '<path d="M168 112h64v44l-32-19-32 19Z" fill="#f3eee3" stroke="' + gold + '" stroke-width="2"/>'
+    + '<path d="M156 114q8-38 44-40 36 2 44 40Z" fill="' + gold + '"/>' + cross(200, 58, .75)
+    + couple(184, false) + couple(220, true);
   const d = document.createElement('div');
-  d.innerHTML = '<svg viewBox="8 40 384 332" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + o + '</svg>'; return d.firstChild;
+  d.innerHTML = '<svg viewBox="8 30 384 342" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' + o + '</svg>'; return d.firstChild;
 }
 function qasrHero(ev) {
   const w = el('div', 'qa-hero'), h = el('header', 'mw-head'), nm = weddingNames(ev.title), t = el('h1', 'mw-names');
