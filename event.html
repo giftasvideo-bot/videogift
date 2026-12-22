@@ -624,7 +624,7 @@ function birthdayHero(ev, photos, first, onMore) {
   if (m && m[2]) { if (m[1]) t.append(el('p', 'bd-pre', m[1])); t.append(el('h1', 'bd-big', m[2].charAt(0).toUpperCase() + m[2].slice(1))); }
   else t.append(el('h1', 'bd-big', ev.title || T('Birthday')));
   if (ev.host_names) t.append(el('p', 'bd-venue', ev.host_names));
-  if (first) t.append(el('p', 'bd-date', first.toLocaleDateString(LOC, { dateStyle: 'medium' })));
+  if (first) t.append(el('p', 'bd-date', fmtDate(first, 'medium')));
   if (ev.venue) t.append(el('p', 'bd-venue', ev.venue));
   const blurb = (ev.message || ev.about || '').trim();
   if (blurb) t.append(el('p', 'bd-blurb', blurb.length > 170 ? blurb.slice(0, 167).trim() + '\u2026' : blurb));
@@ -649,6 +649,18 @@ function weddingArt() {
   document.body.prepend(s);
 }
 
+// Amharic mode shows Ethiopian calendar dates
+const ETH_MONTHS = ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን'];
+function ethDate(x) {
+  const j = Math.floor(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5) + 2440588 - 1723856;
+  const r = j % 1461, n = r % 365 + 365 * Math.floor(r / 1460);
+  return { y: 4 * Math.floor(j / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), m: Math.floor(n / 30), d: n % 30 + 1 };
+}
+function fmtDate(x, style) {
+  if (LANG !== 'am') return x.toLocaleDateString(LOC, { dateStyle: style });
+  const e = ethDate(x), t = ETH_MONTHS[e.m] + ' ' + e.d + ' ቀን ' + e.y + ' ዓ.ም';
+  return style === 'full' ? x.toLocaleDateString('am-ET', { weekday: 'long' }) + '፣ ' + t : t;
+}
 function weddingDate(ev, days, first) {
   const MON = MONTHS;
   const WD = WEEKDAYS;
@@ -675,8 +687,9 @@ function weddingDate(ev, days, first) {
   if (first) {
     const top = el('p', 'wd-top');
     top.append(el('span', '', WD[first.getDay()]));
-    const my = el('div', 'wd-my'); my.append(el('span', '', MON[first.getMonth()]), el('span', '', String(first.getFullYear())));
-    const big = el('div', 'wd-big'); big.append(el('span', 'wd-day', String(first.getDate())), el('span', 'wd-bar'), my);
+    const e = LANG === 'am' ? ethDate(first) : null;
+    const my = el('div', 'wd-my'); my.append(el('span', '', e ? ETH_MONTHS[e.m] : MON[first.getMonth()]), el('span', '', String(e ? e.y : first.getFullYear())));
+    const big = el('div', 'wd-big'); big.append(el('span', 'wd-day', String(e ? e.d : first.getDate())), el('span', 'wd-bar'), my);
     when.append(top, big);
   }
   c.append(when);
@@ -692,12 +705,15 @@ function weddingDate(ev, days, first) {
     tick(); const timer = setInterval(() => { if (!cd.isConnected) return clearInterval(timer); tick(); }, 1000);
     c.append(el('p', 'wd-cdl', T('Countdown')), cd);
     const cal = el('div', 'wd-cal'), g = el('div', 'wd-grid');
-    cal.append(el('p', 'wd-cal-title', MON[first.getMonth()] + ' ' + first.getFullYear()));
+    const am = LANG === 'am', ed = ethDate(first), sel = am ? ed.d : first.getDate();
+    const start = new Date(first.getFullYear(), first.getMonth(), first.getDate() - sel + 1);
+    let n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    if (am) n = ed.m < 12 ? 30 : ed.y % 4 === 3 ? 6 : 5;
+    cal.append(el('p', 'wd-cal-title', am ? ETH_MONTHS[ed.m] + ' ' + ed.y : MON[first.getMonth()] + ' ' + first.getFullYear()));
     DOW.forEach(x => g.append(el('span', 'wd-dow', x)));
-    const off = (new Date(first.getFullYear(), first.getMonth(), 1).getDay() + 6) % 7;
+    const off = (start.getDay() + 6) % 7;
     for (let i = 0; i < off; i++) g.append(el('span'));
-    const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    for (let d = 1; d <= n; d++) g.append(el('span', d === first.getDate() ? 'wd-d on' : 'wd-d', String(d)));
+    for (let d = 1; d <= n; d++) g.append(el('span', d === sel ? 'wd-d on' : 'wd-d', String(d)));
     cal.append(g); c.append(cal);
   }
   const lk = el('div', 'wd-links');
@@ -720,7 +736,7 @@ function weddingCard(ev, days, first) {
     } else c.append(el('p', 'wc-host', ev.host_names), el('hr', 'wc-rule'));
   }
   if (first) {
-    c.append(el('p', 'wc-small', T('Save the date')), el('p', 'wc-date', first.toLocaleDateString(LOC, { dateStyle:'full' })));
+    c.append(el('p', 'wc-small', T('Save the date')), el('p', 'wc-date', fmtDate(first, 'full')));
     if (days.length ? days[0].time : (ev.event_date && (first.getHours() || first.getMinutes()))) c.append(el('p', 'wc-time', first.toLocaleTimeString(LOC, { timeStyle:'short' })));
   }
   if (ev.venue) c.append(el('p', 'wc-venue', ev.venue));
@@ -988,7 +1004,7 @@ function envelopeIntro(ev, photos, first, bk) {
   if (photos[0]) { const i = el('img','env-photo'); i.src = photos[0]; i.alt = ''; card.append(i); }
   const nm = weddingNames(ev.title);
   card.append(el('p','env-of',T('The Wedding of')), el('p','env-title', nm ? nm[0] + ' & ' + nm[1] : ev.title));
-  if (first) card.append(el('p','env-date', first.toLocaleDateString(LOC, { dateStyle:'long' })));
+  if (first) card.append(el('p','env-date', fmtDate(first, 'long')));
   const seal = el('div','env-seal'); seal.innerHTML = envSealSVG();
   const flL = el('div','env-flower env-fl-l'), flR = el('div','env-flower env-fl-r'); flL.append(envBouquet()); flR.append(envBouquet());
   st.append(el('div','env-back'), card, el('div','env-l'), el('div','env-r'), el('div','env-b'), el('div','env-flap'), flL, flR, seal);
@@ -1124,7 +1140,7 @@ function meadowIntro(ev, first, qasr) {
   const nm = weddingNames(ev.title);
   if (nm) { const nr = el('div', qasr ? 'mi-row' : 'mi-rowflat'); nr.append(el('p', 'mi-n', nm[0]), el('p', 'mi-amp', '&'), el('p', 'mi-n', nm[1])); if (qasr) card.append(nr); else card.append(...nr.childNodes); } else card.append(el('p', 'mi-n', ev.title));
   if (qasr) { const church = document.body.classList.contains('church'), sc = church ? churchArt() : qasrArt(); sc.setAttribute('class', 'mi-scene'); if (!church) sc.setAttribute('viewBox', '8 48 384 372'); card.append(sc); } else { const orn = el('div', 'mi-orn', '\u2766'); card.append(orn); }
-  if (first) card.append(el('p', 'mi-date', first.toLocaleDateString(LOC, { dateStyle:'long' })));
+  if (first) card.append(el('p', 'mi-date', fmtDate(first, 'long')));
   card.append(el('p', 'mi-inv', am ? '\u12A5\u1295\u12F2\u1273\u12AB\u1275\u1361 \u1260\u12F0\u1235\u1273 \u12ED\u130B\u1265\u12DB\u120D' : 'Cordially Invites'));
   const btn = el('button', 'mi-open', am ? '\u12ED\u12A8\u1348\u1271' : 'Open'); btn.type = 'button'; card.append(btn);
   o.append(card);
@@ -1174,12 +1190,12 @@ function renderWedding(ev) {
           p.classList.add('tl-panel');
           const card = el('div','tl-card'), ul = el('ul','tl');
           card.append(el('h3','',T('Wedding day schedule')));
-          if (groups.size > 1) card.append(el('p','tl-date', dayDate(items[0]).toLocaleDateString(LOC, { dateStyle:'full' })));
+          if (groups.size > 1) card.append(el('p','tl-date', fmtDate(dayDate(items[0]), 'full')));
           items.forEach(d => { const li = el('li'), t = el('span','tl-time', d.time || ''); if (d.end) t.append(el('small','','\u2013 ' + d.end)); li.append(t, el('span','tl-dot'), el('span','tl-title', d.title || '')); ul.append(li); });
           card.append(ul); p.append(card); return;
         }
         const g = el('div','sgroup');
-        g.append(el('h3','',dayDate(items[0]).toLocaleDateString(LOC, { dateStyle:'full' })));
+        g.append(el('h3','',fmtDate(dayDate(items[0]), 'full')));
         const ul = el('ul','times');
         items.forEach(d => { const li = el('li');
           li.append(el('span','tm', d.time ? dayDate(d).toLocaleTimeString(LOC, { timeStyle:'short' }) + (d.end ? ' \u2013 ' + dayDate({ date:d.date, time:d.end }).toLocaleTimeString(LOC, { timeStyle:'short' }) : '') : ''), el('span','tt', d.title || ''));
@@ -1322,7 +1338,7 @@ function renderBasket(ev) {
   const nm = weddingNames(ev.title), h1 = el('h1');
   if (nm) h1.append(el('span', '', nm[0]), el('span', 'amp', '&'), el('span', '', nm[1])); else h1.append(el('span', '', ev.title || ''));
   hero.append(h1);
-  if (first && !isNaN(first)) hero.append(el('p', 'bk-date', first.toLocaleDateString(LOC, { dateStyle:'full' })));
+  if (first && !isNaN(first)) hero.append(el('p', 'bk-date', fmtDate(first, 'full')));
   if (ev.venue) hero.append(el('p', 'bk-place', ev.venue));
   if (first && !isNaN(first)) {
     const cd = el('div', 'bk-cd');
@@ -1416,7 +1432,7 @@ function render(ev) {
     h.append(of, el('h1','wed-names',ev.title));
     if (ev.host_names) h.append(el('p','wed-host', ev.host_names));
     const first = days0.length ? dayDate(days0[0]) : (ev.event_date ? new Date(ev.event_date) : null);
-    const bits = [first && first.toLocaleDateString(LOC, { dateStyle:'long' }), ev.venue].filter(Boolean);
+    const bits = [first && fmtDate(first, 'long'), ev.venue].filter(Boolean);
     if (bits.length) h.append(el('p','wed-line', bits.join('  •  ')));
     app.append(h);
   }
